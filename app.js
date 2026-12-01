@@ -27,7 +27,8 @@ const CHINESE_LIST =
       ? CHINESE_WORDS
       : [];
 
-let appUser = JSON.parse(localStorage.getItem("botashkiUser") || "null");
+// Courses are public; previous account data is only used by C1 for progress migration.
+const appUser = null;
 
 let mode = "order";
 let currentUnit = "ALL";
@@ -106,23 +107,6 @@ function updateAdminButton() {
   adminBtn.classList.toggle("hidden", !isAdminUser());
 }
 
-function saveUser(user) {
-  appUser = {
-    ...user,
-    phone: normalizePhone(user.phone),
-    is_admin: user.is_admin === true || ADMIN_PHONES.includes(normalizePhone(user.phone)),
-  };
-
-  localStorage.setItem("botashkiUser", JSON.stringify(appUser));
-  renderUserLine();
-}
-
-function clearUser() {
-  appUser = null;
-  localStorage.removeItem("botashkiUser");
-  renderUserLine();
-}
-
 function renderUserLine() {
   if ($("userLine")) {
     $("userLine").textContent = appUser
@@ -160,153 +144,7 @@ function applyTheme(theme, color) {
   if ($("colorSelect")) $("colorSelect").value = color;
 }
 
-function setupAuth() {
-  const loginForm = $("loginForm");
-  const registerForm = $("registerForm");
-  const resetForm = $("resetForm");
-
-  if (!loginForm || !registerForm || !resetForm) {
-    console.error("Auth forms not found in index.html");
-    return;
-  }
-
-  document.querySelectorAll("[data-auth-tab]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const tab = button.dataset.authTab;
-
-      document.querySelectorAll("[data-auth-tab]").forEach((btn) => btn.classList.remove("active"));
-      button.classList.add("active");
-
-      loginForm.classList.toggle("active", tab === "login");
-      registerForm.classList.toggle("active", tab === "register");
-      resetForm.classList.toggle("active", tab === "reset");
-
-      setMessage("authMessage", "");
-    });
-  });
-
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!supabaseClient) {
-      setMessage("authMessage", "Supabase не подключен. Проверь supabase-config.js", true);
-      return;
-    }
-
-    const phone = $("loginPhone").value.trim();
-    const password = $("loginPassword").value;
-
-    const { data, error } = await supabaseClient.rpc("login_app_user", {
-      p_phone: phone,
-      p_password: password,
-    });
-
-    if (error) {
-      setMessage("authMessage", "Ошибка входа: " + error.message, true);
-      return;
-    }
-
-    if (!data || !data.success) {
-      setMessage("authMessage", data?.message || "Номер или пароль неверный", true);
-      return;
-    }
-
-    saveUser(data.user);
-    setMessage("authMessage", "Успешно! Вы вошли.");
-
-    setTimeout(() => {
-      showScreen("welcomeScreen");
-    }, 800);
-  });
-
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!supabaseClient) {
-      setMessage("authMessage", "Supabase не подключен. Проверь supabase-config.js", true);
-      return;
-    }
-
-    const name = $("registerName").value.trim();
-    const phone = $("registerPhone").value.trim();
-    const password = $("registerPassword").value;
-    const recoveryWord = $("registerRecoveryWord").value.trim();
-
-    const { data, error } = await supabaseClient.rpc("register_app_user", {
-      p_name: name,
-      p_phone: phone,
-      p_password: password,
-      p_recovery_word: recoveryWord,
-    });
-
-    if (error) {
-      setMessage("authMessage", "Ошибка регистрации: " + error.message, true);
-      return;
-    }
-
-    if (!data || !data.success) {
-      setMessage("authMessage", data?.message || "Ошибка регистрации", true);
-      return;
-    }
-
-    saveUser(data.user);
-    setMessage("authMessage", "Успешно! Аккаунт создан.");
-
-    setTimeout(() => {
-      showScreen("welcomeScreen");
-    }, 800);
-  });
-
-  resetForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!supabaseClient) {
-      setMessage("authMessage", "Supabase не подключен. Проверь supabase-config.js", true);
-      return;
-    }
-
-    const phone = $("resetPhone").value.trim();
-    const recoveryWord = $("resetRecoveryWord").value.trim();
-    const newPassword = $("resetNewPassword").value;
-
-    const { data, error } = await supabaseClient.rpc("reset_app_password", {
-      p_phone: phone,
-      p_recovery_word: recoveryWord,
-      p_new_password: newPassword,
-    });
-
-    if (error) {
-      setMessage("authMessage", "Ошибка сброса: " + error.message, true);
-      return;
-    }
-
-    if (!data || !data.success) {
-      setMessage("authMessage", data?.message || "Ошибка сброса", true);
-      return;
-    }
-
-    resetForm.reset();
-    setMessage("authMessage", "Успешно! Пароль обновлен. Теперь войдите.");
-
-    setTimeout(() => {
-      const loginTab = document.querySelector('[data-auth-tab="login"]');
-      if (loginTab) loginTab.click();
-    }, 800);
-  });
-}
-
 function setupNavigation() {
-  if ($("startBtn")) {
-    $("startBtn").addEventListener("click", () => showScreen("homeScreen"));
-  }
-
-  if ($("logoutBtn")) {
-    $("logoutBtn").addEventListener("click", () => {
-      clearUser();
-      showScreen("authScreen");
-    });
-  }
-
   document.querySelectorAll("[data-course]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.course === "english") showScreen("englishScreen");
@@ -1292,7 +1130,6 @@ function boot() {
   applyTheme(getSavedSettings().theme, getSavedSettings().color);
   renderUserLine();
 
-  setupAuth();
   setupNavigation();
 
   fillUnitSelect();
@@ -1310,11 +1147,7 @@ function boot() {
   setupSettings();
   updateAdminButton();
 
-  if (appUser) {
-    showScreen("homeScreen");
-  } else {
-    showScreen("authScreen");
-  }
+  showScreen("homeScreen");
 }
 
 boot();

@@ -31,7 +31,7 @@ test('all 300 source entries, definitions and topic hierarchy are preserved', ()
   assert.equal(words.filter(w => w.word === 'wire').length, 2);
 });
 
-test('browser: cards, filters, navigation, isolated progress, auth and old courses', async () => {
+test('browser: cards, filters, navigation, guest progress and old courses', async () => {
   const server = http.createServer((req, res) => {
     const name = req.url === '/' ? 'index.html' : req.url.slice(1).split('?')[0];
     if (!/^[a-z0-9.-]+$/i.test(name)) { res.writeHead(404).end(); return; }
@@ -53,12 +53,8 @@ test('browser: cards, filters, navigation, isolated progress, auth and old cours
     await page.goto(url);
     const click = selector => page.locator(selector).click();
     const text = selector => page.locator(selector).textContent();
-    await page.locator('#loginPhone').fill('70000000001');
-    await page.locator('#loginPassword').fill('test-only');
-    await click('#loginForm button');
-    await page.locator('#welcomeScreen.active').waitFor();
-    assert.equal(await page.evaluate(() => window.lastRpc), 'login_app_user');
-    await click('#startBtn');
+    await page.locator('#homeScreen.active').waitFor();
+    assert.equal(await page.locator('#loginForm, #registerForm, #resetForm, #logoutBtn').count(), 0);
     await click('#c1Open');
     assert.equal(await text('#c1Total'), '300');
     assert.equal(await text('#c1Word'), 'life and times');
@@ -99,13 +95,7 @@ test('browser: cards, filters, navigation, isolated progress, auth and old cours
     await page.locator('.c1-list-item').last().click();
     assert.equal(await text('#c1Word'), 'swagger');
     await click('#c1ListToggle');
-    // Switching accounts must clear in-memory and stored course progress.
-    await page.evaluate(() => saveUser({ id: 'second-user', phone: '70000000002', name: 'Second' }));
-    assert.equal(await text('#c1LearnedCount'), '0');
-    assert.equal(await text('#c1Word'), 'life and times');
-    await click('#c1Learned'); await click('#c1Learned');
-    assert.equal(await text('#c1LearnedCount'), '0');
-    await page.evaluate(() => saveUser({ id: '70000000001', phone: '70000000001', name: 'First' }));
+    await page.reload(); await click('#c1Open');
     assert.match(await text('#c1Overall'), /1 из 300/);
     assert.equal(await text('#c1Word'), 'swagger');
     // Existing trainers and navigation still work.
@@ -134,23 +124,18 @@ test('browser: cards, filters, navigation, isolated progress, auth and old cours
     await page.evaluate(() => applyTheme('light', 'blue'));
     await page.screenshot({path: path.join(root, 'test-results/c1-desktop.png'), fullPage: true});
     await click('#c1Screen [data-back-home]');
-    await click('#logoutBtn');
-    await page.locator('#authScreen.active').waitFor();
-    await click('[data-auth-tab="register"]');
-    await page.locator('#registerName').fill('Test');
-    await page.locator('#registerPhone').fill('70000000003');
-    await page.locator('#registerPassword').fill('test-only');
-    await page.locator('#registerRecoveryWord').fill('test-only');
-    await click('#registerForm button');
-    await page.locator('#welcomeScreen.active').waitFor();
-    assert.equal(await page.evaluate(() => window.lastRpc), 'register_app_user');
-    await click('#startBtn'); await click('#logoutBtn');
-    await click('[data-auth-tab="reset"]');
-    await page.locator('#resetPhone').fill('70000000003');
-    await page.locator('#resetRecoveryWord').fill('test-only');
-    await page.locator('#resetNewPassword').fill('test-new');
-    await click('#resetForm button');
-    await page.waitForFunction(() => window.lastRpc === 'reset_app_password');
+    assert.equal(await page.evaluate(() => window.lastRpc), undefined);
+    // A previous account's local progress is migrated once without requiring login.
+    await page.evaluate(() => {
+      localStorage.removeItem('botashki:c1:v1:guest');
+      localStorage.setItem('botashkiUser', JSON.stringify({id: 'legacy-user'}));
+      localStorage.setItem('botashki:c1:v1:legacy-user', JSON.stringify({learned: [window.C1_WORDS[0].id]}));
+    });
+    await page.reload(); await click('#c1Open');
+    assert.match(await text('#c1Overall'), /1 из 300/);
+    await click('#c1Learned');
+    await page.reload(); await click('#c1Open');
+    assert.match(await text('#c1Overall'), /0 из 300/);
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

@@ -2,10 +2,9 @@
 (() => {
   const words = window.C1_WORDS;
   const byId = new Map(words.map(word => [word.id, word]));
-  let owner = null;
   let learned = new Set();
   let topic = 'ALL', query = '', mode = 'order', position = 0, deck = [];
-  const key = () => owner ? `botashki:c1:v1:${owner}` : null;
+  const key = () => 'botashki:c1:v1:guest';
   const group = word => [word.topic, word.subtopic].filter(Boolean).join(' / ');
   const select = $('c1Topic');
   select.add(new Option('Все темы', 'ALL'));
@@ -15,16 +14,29 @@
     if (!key()) return;
     try {
       localStorage.setItem(key(), JSON.stringify({ learned: [...learned], topic, query, mode, current: deck[position]?.id }));
-      $('c1SaveStatus').textContent = 'Прогресс этого аккаунта сохранён в этом браузере.';
+      $('c1SaveStatus').textContent = 'Прогресс сохранён в этом браузере.';
     } catch {
       $('c1SaveStatus').textContent = 'Не удалось сохранить прогресс. Проверь доступ к хранилищу браузера.';
     }
   }
 
   function load() {
-    owner = appUser?.id || appUser?.phone || null;
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(key()) || '{}') || {}; } catch { /* Start clean if storage is damaged. */ }
+    try {
+      let stored = localStorage.getItem(key());
+      if (stored === null) {
+        // Preserve the last signed-in user's progress when switching to public courses.
+        const previousUser = JSON.parse(localStorage.getItem('botashkiUser') || 'null');
+        const previousId = previousUser?.id || previousUser?.phone;
+        const previous = previousId && localStorage.getItem(`botashki:c1:v1:${previousId}`);
+        if (previous) {
+          JSON.parse(previous);
+          localStorage.setItem(key(), previous);
+          stored = previous;
+        }
+      }
+      saved = JSON.parse(stored || '{}') || {};
+    } catch { /* Start clean if storage is damaged. */ }
     learned = new Set(Array.isArray(saved.learned) ? saved.learned.filter(id => byId.has(id)) : []);
     topic = [...select.options].some(option => option.value === saved.topic) ? saved.topic : 'ALL';
     query = typeof saved.query === 'string' ? saved.query : '';
@@ -34,7 +46,7 @@
     $('c1ListBox').classList.add('hidden');
     $('c1ListToggle').setAttribute('aria-expanded', 'false');
     rebuild(saved.current);
-    $('c1SaveStatus').textContent = owner ? 'Прогресс сохраняется отдельно для каждого аккаунта в этом браузере.' : 'Войди в аккаунт для сохранения прогресса.';
+    $('c1SaveStatus').textContent = 'Прогресс сохраняется в этом браузере без регистрации.';
   }
 
   function rebuild(current) {
