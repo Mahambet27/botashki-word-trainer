@@ -108,6 +108,11 @@
         </header>
 
         <section class="course-grid">
+          <button class="course-card c1-course" type="button" id="c1Open">
+            <span>🇬🇧</span>
+            <strong>English C1 — Advanced Vocabulary</strong>
+            <small>300 слов и выражений · 21 тема · личный прогресс</small>
+          </button>
           <button class="course-card english" type="button" data-course="english">
             <span>🇬🇧</span>
             <strong>Английский</strong>
@@ -125,6 +130,54 @@
           <button class="secondary full" type="button" id="settingsOpenBtn">⚙ Настройки и пожелания</button>
           <button class="secondary full hidden" type="button" id="adminOpenBtn">👑 Админ-панель</button>
         </section>
+      </section>
+
+      <section class="screen" id="c1Screen">
+        <button class="back-btn" type="button" data-back-home>← Назад к курсам</button>
+        <header class="top"><div><p class="eyebrow">English C1</p><h1>Advanced Vocabulary</h1></div></header>
+        <section class="stats" aria-label="Прогресс выбранных слов">
+          <div class="stat"><span id="c1Current">0</span><small>карточка</small></div>
+          <div class="stat"><span id="c1Total">300</span><small>слов</small></div>
+          <div class="stat"><span id="c1LearnedCount">0</span><small>выучено</small></div>
+        </section>
+        <p class="subtitle" id="c1Overall"></p>
+        <section class="filters">
+          <label>Тема<select id="c1Topic"></select></label>
+          <label>Слово<select id="c1WordSelect"></select></label>
+          <label>Поиск<input id="c1Search" type="search" placeholder="Слово, перевод или пример…" autocomplete="off" /></label>
+        </section>
+        <section class="settings-row">
+          <button class="mode-btn active" type="button" data-c1-mode="order" aria-pressed="true">По порядку</button>
+          <button class="mode-btn" type="button" data-c1-mode="random" aria-pressed="false">Случайно</button>
+          <button class="mode-btn" type="button" id="c1ListToggle" aria-expanded="false" aria-controls="c1ListBox">Все слова</button>
+        </section>
+        <section class="word-list-box hidden" id="c1ListBox"><h2>Все слова по выбранным условиям</h2><div id="c1List"></div></section>
+        <section class="card-zone">
+          <div class="flip-card" id="c1Card" role="button" tabindex="0" aria-label="Перевернуть карточку" aria-pressed="false">
+            <div class="card-inner">
+              <article class="card-face card-front" id="c1Front">
+                <p class="hint">Нажми, чтобы открыть значение</p>
+                <p class="unit-label" id="c1Unit"></p><h2 id="c1Word" lang="en"></h2><p class="tap-text">Нажми или используй Enter</p>
+              </article>
+              <article class="card-face card-back" id="c1Back" aria-hidden="true">
+                <h2 id="c1BackWord" lang="en"></h2>
+                <div class="details">
+                  <div class="detail-box"><strong>Simple English definition</strong><p id="c1-meaning" lang="en"></p></div>
+                  <div class="detail-box"><strong>Перевод</strong><p id="c1-russian"></p></div>
+                  <div class="detail-box"><strong>Объяснение</strong><p id="c1-explanation"></p></div>
+                  <div class="detail-box"><strong>Example</strong><p id="c1-example" lang="en"></p></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="actions">
+          <button class="secondary" type="button" id="c1Prev">← Назад</button>
+          <button class="primary" type="button" id="c1Learned" aria-pressed="false">Выучила</button>
+          <button class="secondary" type="button" id="c1Next">Дальше →</button>
+        </section>
+        <section class="progress-bar" aria-label="Доля выученных слов"><div id="c1Progress"></div></section>
+        <p class="subtitle" id="c1SaveStatus" role="status"></p>
       </section>
 
       <section class="screen" id="englishScreen">
@@ -485,5 +538,7 @@
   <script src="words.js"></script>
   <script src="chinese.js"></script>
   <script src="app.js"></script>
+  <script src="c1-words.js"></script>
+  <script src="c1.js"></script>
 </body>
 </html>

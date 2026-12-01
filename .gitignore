@@ -4,3 +4,6 @@ Thumbs.db
 
 # editor
 .vscode/
+
+node_modules/
+test-results/

@@ -972,3 +972,48 @@ footer {
   font-weight: 850;
   line-height: 1.45;
 }
+.course-card.c1-course {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+}
+
+#c1Screen .card-inner {
+  display: grid;
+  min-height: 440px;
+}
+
+#c1Screen .card-face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  overflow: visible;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#c1Screen .card-front h2 {
+  font-size: clamp(28px, 7vw, 46px);
+  line-height: 1.15;
+}
+
+#c1Screen .card-back h2 { font-size: 28px; }
+#c1Screen select { max-width: 100%; }
+#c1Screen .filters > label { min-width: 0; }
+#c1Screen button:disabled { opacity: .5; cursor: default; }
+#c1Card:focus-visible, .c1-list-item:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.c1-list-item {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  margin: 8px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--dark);
+  overflow-wrap: anywhere;
+}
+.c1-list-item small { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  #c1Screen .card-inner { transition: none; }
+}

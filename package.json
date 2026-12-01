@@ -1,0 +1,9 @@
+{
+  "name": "botashki-word-trainer",
+  "private": true,
+  "scripts": {
+    "build:c1": "node scripts/build-c1.cjs",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": { "@playwright/test": "1.58.2" }
+}

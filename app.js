@@ -137,6 +137,7 @@ function renderUserLine() {
   }
 
   updateAdminButton();
+  window.dispatchEvent(new Event('botashki:user-changed'));
 }
 
 function getSavedSettings() {
